@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praktikum JavaScript & DOM</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d2e;
+    --surface2: #222540;
+    --border: #2e3250;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --green: #22d3a0;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #7c85a2;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .site-header {
+    background: linear-gradient(135deg, #1a1d2e 0%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .site-header .badge {
+    display: inline-block;
+    background: rgba(108,99,255,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(108,99,255,0.3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .site-header h1 {
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .site-header p { color: var(--muted); font-size: 14px; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+  }
+  .nav-tab:hover { border-color: var(--accent); color: var(--accent2); }
+  .nav-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .page { display: none; padding: 32px 24px; max-width: 820px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .tag {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(108,99,255,0.15);
+    color: var(--accent2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .card-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 12px;
+  }
+  input:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #5a52e0; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+  .btn-green { background: var(--green); color: #0a2a20; }
+  .btn-green:hover { background: #1ab98a; transform: translateY(-1px); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #e55f5f; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .output-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+    min-height: 48px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .output-box.hidden { display: none; }
+  .output-label {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  #demo-text {
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    padding: 20px;
+    border-radius: 8px;
+    background: var(--surface2);
+    margin-bottom: 16px;
+    transition: color 0.4s;
+  }
+  .color-grid {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .color-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .color-btn:hover { transform: scale(1.15); border-color: #fff4; }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 12px;
+  }
+  .calc-op {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent2);
+    padding-bottom: 12px;
+  }
+  .calc-result {
+    background: var(--surface2);
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 12px;
+  }
+
+  .validation-msg {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+  }
+  .validation-msg.success { background: rgba(34,211,160,0.12); color: var(--green); border: 1px solid rgba(34,211,160,0.3); display: block; }
+  .validation-msg.error { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.3); display: block; }
+
+  .biodata-display {
+    background: linear-gradient(135deg, #1e2040, #16192e);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 16px;
+    display: none;
+  }
+  .biodata-display.visible { display: block; }
+  .biodata-avatar {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--green));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .biodata-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .biodata-nim { font-size: 13px; color: var(--accent2); font-family: 'JetBrains Mono', monospace; margin-bottom: 16px; }
+  .biodata-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .biodata-row .key { color: var(--muted); min-width: 100px; }
+  .biodata-row .val { color: var(--text); font-weight: 500; }
+
+  .student-list { margin-top: 16px; }
+  .student-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 80px 80px;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(108,99,255,0.1);
+    border-radius: 8px 8px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent2);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .student-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 80px 80px;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    font-size: 14px;
+    transition: background 0.15s;
+    align-items: center;
+  }
+  .student-row:last-child { border-radius: 0 0 8px 8px; border-bottom: 1px solid var(--border); }
+  .student-row:hover { background: var(--surface2); }
+  .student-row:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .grade-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .grade-A { background: rgba(34,211,160,0.15); color: var(--green); }
+  .grade-B { background: rgba(108,99,255,0.15); color: var(--accent2); }
+  .grade-C { background: rgba(251,191,36,0.15); color: var(--yellow); }
+  .grade-D { background: rgba(248,113,113,0.15); color: var(--red); }
+  .delete-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.3);
+    color: var(--red);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .delete-btn:hover { background: rgba(248,113,113,0.25); }
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .code-block {
+    background: #0d0f18;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #abb2bf;
+    line-height: 1.7;
+    margin-top: 16px;
+    overflow-x: auto;
+  }
+  .code-block .kw { color: #c678dd; }
+  .code-block .fn { color: #61afef; }
+  .code-block .str { color: #98c379; }
+  .code-block .cm { color: #5c6370; font-style: italic; }
+  .code-block .num { color: #d19a66; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .alert-info { background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.25); color: var(--accent2); }
+
+  @media (max-width: 600px) {
+    .calc-grid { grid-template-columns: 1fr 40px 1fr; }
+    .student-header, .student-row { grid-template-columns: 1fr 60px 50px 60px; font-size: 12px; }
+    .stats-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="badge">// Praktikum Web</div>
+  <h1>JavaScript &amp; DOM</h1>
+  <p>Latihan Praktikum · Mini Project · Tugas Akhir</p>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showPage('latihan1')">Latihan 1</button>
+  <button class="nav-tab" onclick="showPage('latihan2')">Latihan 2</button>
+  <button class="nav-tab" onclick="showPage('latihan3')">Latihan 3</button>
+  <button class="nav-tab" onclick="showPage('latihan4')">Latihan 4</button>
+  <button class="nav-tab" onclick="showPage('miniproject')">Mini Project</button>
+  <button class="nav-tab" onclick="showPage('tugas')">Tugas</button>
+</nav>
+
+<div id="latihan1" class="page active">
+  <div class="section-label">Latihan 1</div>
+  <h2 class="section-title">Ubah Warna Teks</h2>
+  <p class="section-desc">Klik tombol warna untuk mengubah warna teks menggunakan event listener dan DOM manipulation.</p>
+
+  <div class="card">
+    <div id="demo-text">Halo, Dunia JavaScript! 🎨</div>
+    <div class="color-grid">
+      <div class="color-btn" style="background:#6c63ff" onclick="ubahWarna('#6c63ff')" title="Ungu"></div>
+      <div class="color-btn" style="background:#22d3a0" onclick="ubahWarna('#22d3a0')" title="Hijau"></div>
+      <div class="color-btn" style="background:#fbbf24" onclick="ubahWarna('#fbbf24')" title="Kuning"></div>
+      <div class="color-btn" style="background:#f87171" onclick="ubahWarna('#f87171')" title="Merah"></div>
+      <div class="color-btn" style="background:#38bdf8" onclick="ubahWarna('#38bdf8')" title="Biru"></div>
+      <div class="color-btn" style="background:#f472b6" onclick="ubahWarna('#f472b6')" title="Pink"></div>
+      <div class="color-btn" style="background:#a3e635" onclick="ubahWarna('#a3e635')" title="Lime"></div>
+      <div class="color-btn" style="background:#e2e8f0" onclick="ubahWarna('#e2e8f0')" title="Putih"></div>
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn btn-secondary" onclick="resetWarna()">↩ Reset Warna</button>
+    </div>
+  </div>
+
+  <div class="code-block">
+<span class="cm"></span>
+<span class="kw">function</span> <span class="fn">ubahWarna</span>(warna) {
+  <span class="kw">const</span> elemen = document.<span class="fn">getElementById</span>(<span class="str">'demo-text'</span>);
+  elemen.style.color = warna;
+}
+
+<span class="kw">function</span> <span class="fn">resetWarna</span>() {
+  document.<span class="fn">getElementById</span>(<span class="str">'demo-text'</span>).style.color = <span class="str">''</span>;
+}
+  </div>
+</div>
+
+<div id="latihan2" class="page">
+  <div class="section-label">Latihan 2</div>
+  <h2 class="section-title">Tampilkan Biodata</h2>
+  <p class="section-desc">Klik tombol untuk menampilkan atau menyembunyikan biodata menggunakan kondisi dan DOM.</p>
+
+  <div class="card">
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="tampilkanBiodata()">👤 Tampilkan Biodata</button>
+      <button class="btn btn-secondary" onclick="sembunyikanBiodata()">✕ Sembunyikan</button>
+    </div>
+
+    <div id="biodata-latihan" class="biodata-display">
+      <div class="biodata-avatar">Y</div>
+      <div class="biodata-name">Yusuf Nur Fayzal</div>
+      <div class="biodata-nim">NPM: 2025806061</div>
+      <div class="biodata-row"><span class="key">Program Studi</span><span class="val">Teknik Informatika</span></div>
+      <div class="biodata-row"><span class="key">Semester</span><span class="val">2</span></div>
+      <div class="biodata-row"><span class="key">Universitas</span><span class="val">Universitas Insan Pembangunan Indonesia</span></div>
+      <div class="biodata-row"><span class="key">Email</span><span class="val">yusufnurfayzal@gmail.com</span></div>
+    </div>
+  </div>
+
+  <div class="code-block">
+<span class="cm"></span>
+<span class="kw">function</span> <span class="fn">tampilkanBiodata</span>() {
+  <span class="kw">const</span> biodata = document.<span class="fn">getElementById</span>(<span class="str">'biodata-latihan'</span>);
+  biodata.classList.<span class="fn">add</span>(<span class="str">'visible'</span>);
+}
+
+<span class="kw">function</span> <span class="fn">sembunyikanBiodata</span>() {
+  <span class="kw">const</span> biodata = document.<span class="fn">getElementById</span>(<span class="str">'biodata-latihan'</span>);
+  biodata.classList.<span class="fn">remove</span>(<span class="str">'visible'</span>);
+}
+  </div>
+</div>
+
+<div id="latihan3" class="page">
+  <div class="section-label">Latihan 3</div>
+  <h2 class="section-title">Kalkulator Penjumlahan</h2>
+  <p class="section-desc">Masukkan dua angka lalu klik Hitung. Menggunakan fungsi dan manipulasi nilai DOM.</p>
+
+  <div class="card">
+    <div class="calc-grid">
+      <div>
+        <label>Angka Pertama</label>
+        <input type="number" id="angka1" placeholder="0" oninput="hitungOtomatis()">
+      </div>
+      <div class="calc-op">+</div>
+      <div>
+        <label>Angka Kedua</label>
+        <input type="number" id="angka2" placeholder="0" oninput="hitungOtomatis()">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="hitungPenjumlahan()">= Hitung</button>
+    <button class="btn btn-secondary" onclick="resetKalkulator()" style="margin-left:8px">↩ Reset</button>
+    <div id="hasil-kalkulator" class="calc-result" style="display:none">
+      Hasil: <span id="nilai-hasil">0</span>
+    </div>
+  </div>
+
+  <div class="code-block">
+<span class="cm">\</span>
+<span class="kw">function</span> <span class="fn">hitungPenjumlahan</span>() {
+  <span class="kw">const</span> a = <span class="fn">parseFloat</span>(document.<span class="fn">getElementById</span>(<span class="str">'angka1'</span>).value) || <span class="num">0</span>;
+  <span class="kw">const</span> b = <span class="fn">parseFloat</span>(document.<span class="fn">getElementById</span>(<span class="str">'angka2'</span>).value) || <span class="num">0</span>;
+  <span class="kw">const</span> hasil = a + b;
+
+  document.<span class="fn">getElementById</span>(<span class="str">'nilai-hasil'</span>).textContent = hasil;
+  document.<span class="fn">getElementById</span>(<span class="str">'hasil-kalkulator'</span>).style.display = <span class="str">'block'</span>;
+}
+  </div>
+</div>
+
+<div id="latihan4" class="page">
+  <div class="section-label">Latihan 4</div>
+  <h2 class="section-title">Validasi Form Nama</h2>
+  <p class="section-desc">Validasi input nama: tidak boleh kosong, minimal 3 karakter, hanya huruf dan spasi.</p>
+
+  <div class="card">
+    <label>Masukkan Nama Lengkap</label>
+    <input type="text" id="input-nama-validasi" placeholder="contoh: Budi Santoso" oninput="clearValidasi()">
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="validasiNama()">✓ Validasi</button>
+      <button class="btn btn-secondary" onclick="resetValidasi()">↩ Reset</button>
+    </div>
+    <div id="pesan-validasi" class="validation-msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Aturan Validasi <span class="tag">rules</span></div>
+    <div class="card-sub">Nama yang valid harus memenuhi semua syarat berikut:</div>
+    <div style="font-size:13px; line-height:2; color:var(--muted)">
+      ✅ &nbsp;Tidak boleh kosong<br>
+      ✅ &nbsp;Minimal 3 karakter<br>
+      ✅ &nbsp;Maksimal 50 karakter<br>
+      ✅ &nbsp;Hanya huruf (A–Z, a–z) dan spasi<br>
+      ✅ &nbsp;Tidak boleh diawali atau diakhiri spasi
+    </div>
+  </div>
+
+  <div class="code-block">
+<span class="cm"></span>
+<span class="kw">function</span> <span class="fn">validasiNama</span>() {
+  <span class="kw">const</span> nama = document.<span class="fn">getElementById</span>(<span class="str">'input-nama-validasi'</span>).value.<span class="fn">trim</span>();
+  <span class="kw">const</span> pesan = document.<span class="fn">getElementById</span>(<span class="str">'pesan-validasi'</span>);
+  <span class="kw">const</span> regex = <span class="num">/^[A-Za-z ]+$/</span>;
+
+  <span class="kw">if</span> (nama === <span class="str">''</span>) {
+    <span class="fn">tampilkanPesan</span>(<span class="str">'error'</span>, <span class="str">'❌ Nama tidak boleh kosong!'</span>);
+  } <span class="kw">else if</span> (nama.length &lt; <span class="num">3</span>) {
+    <span class="fn">tampilkanPesan</span>(<span class="str">'error'</span>, <span class="str">'❌ Nama minimal 3 karakter!'</span>);
+  } <span class="kw">else if</span> (!regex.<span class="fn">test</span>(nama)) {
+    <span class="fn">tampilkanPesan</span>(<span class="str">'error'</span>, <span class="str">'❌ Hanya huruf dan spasi yang diperbolehkan!'</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">tampilkanPesan</span>(<span class="str">'success'</span>, <span class="str">`✅ Nama "${nama}" valid!`</span>);
+  }
+}
+  </div>
+</div>
+
+<div id="miniproject" class="page">
+  <div class="section-label">Mini Project</div>
+  <h2 class="section-title">Aplikasi Biodata Mahasiswa</h2>
+  <p class="section-desc">Input data mahasiswa lalu tampilkan sebagai kartu profil. Menggunakan HTML + CSS + JavaScript + DOM.</p>
+
+  <div class="card">
+    <div class="card-title">Form Input</div>
+    <div class="card-sub">Isi semua data di bawah ini</div>
+
+    <label>Nama Lengkap</label>
+    <input type="text" id="mp-nama" placeholder="contoh: Siti Rahayu">
+
+    <label>NIM</label>
+    <input type="text" id="mp-nim" placeholder="contoh: 2024001234">
+
+    <label>Program Studi</label>
+    <input type="text" id="mp-prodi" placeholder="contoh: Teknik Informatika">
+
+    <label>Semester</label>
+    <input type="number" id="mp-semester" placeholder="contoh: 3" min="1" max="14">
+
+    <label>Email</label>
+    <input type="text" id="mp-email" placeholder="contoh: nama@student.ac.id">
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="tampilkanBiodataMini()">🎯 Tampilkan Biodata</button>
+      <button class="btn btn-secondary" onclick="resetBiodataMini()">↩ Reset</button>
+    </div>
+
+    <div id="pesan-mini" class="validation-msg"></div>
+  </div>
+
+  <div id="hasil-mini" class="biodata-display">
+    <div class="biodata-avatar" id="mini-avatar">?</div>
+    <div class="biodata-name" id="mini-nama">-</div>
+    <div class="biodata-nim" id="mini-nim">NIM: -</div>
+    <div class="biodata-row"><span class="key">Program Studi</span><span class="val" id="mini-prodi">-</span></div>
+    <div class="biodata-row"><span class="key">Semester</span><span class="val" id="mini-semester">-</span></div>
+    <div class="biodata-row"><span class="key">Email</span><span class="val" id="mini-email">-</span></div>
+  </div>
+</div>
+
+<div id="tugas" class="page">
+  <div class="section-label">Tugas Praktikum</div>
+  <h2 class="section-title">Sistem Data Mahasiswa</h2>
+  <p class="section-desc">Aplikasi lengkap menyimpan dan mengelola data mahasiswa. Menggunakan DOM, Event, Fungsi, dan Array.</p>
+
+  <div class="card">
+    <div class="card-title">Tambah Data Mahasiswa</div>
+    <div class="card-sub">Isi nama dan nilai mahasiswa lalu simpan</div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+      <div>
+        <label>Nama Mahasiswa</label>
+        <input type="text" id="t-nama" placeholder="Masukkan nama..." onkeydown="enterSimpan(event)">
+      </div>
+      <div>
+        <label>Nilai (0–100)</label>
+        <input type="number" id="t-nilai" placeholder="0–100" min="0" max="100" onkeydown="enterSimpan(event)">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="simpanMahasiswa()">💾 Simpan Data</button>
+      <button class="btn btn-danger" onclick="hapusSemuaData()">🗑 Hapus Semua</button>
+    </div>
+    <div id="t-pesan" class="validation-msg"></div>
+  </div>
+
+  <div id="t-stats" class="stats-row" style="display:none">
+    <div class="stat-card">
+      <div class="stat-value" id="t-total">0</div>
+      <div class="stat-label">Total Mahasiswa</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="t-rata">-</div>
+      <div class="stat-label">Rata-rata Nilai</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="t-tertinggi">-</div>
+      <div class="stat-label">Nilai Tertinggi</div>
+    </div>
+  </div>
+
+  <div id="t-empty" class="empty-state">
+    <div class="icon">📋</div>
+    <p>Belum ada data mahasiswa.<br>Tambahkan data menggunakan form di atas.</p>
+  </div>
+
+  <div id="t-table" style="display:none">
+    <div class="student-header">
+      <span>Nama</span>
+      <span>Nilai</span>
+      <span>Grade</span>
+      <span>Aksi</span>
+    </div>
+    <div id="t-rows"></div>
+  </div>
+</div>
+
+<script>
+var dataMahasiswa = []; 
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function ubahWarna(warna) {
+  var elemen = document.getElementById('demo-text');
+  elemen.style.color = warna;
+}
+
+function resetWarna() {
+  document.getElementById('demo-text').style.color = '';
+}
+
+function tampilkanBiodata() {
+  document.getElementById('biodata-latihan').classList.add('visible');
+}
+
+function sembunyikanBiodata() {
+  document.getElementById('biodata-latihan').classList.remove('visible');
+}
+
+function hitungPenjumlahan() {
+  var a = parseFloat(document.getElementById('angka1').value) || 0;
+  var b = parseFloat(document.getElementById('angka2').value) || 0;
+  var hasil = a + b;
+  document.getElementById('nilai-hasil').textContent = hasil;
+  document.getElementById('hasil-kalkulator').style.display = 'block';
+}
+
+function hitungOtomatis() {
+  var a = parseFloat(document.getElementById('angka1').value);
+  var b = parseFloat(document.getElementById('angka2').value);
+  if (!isNaN(a) && !isNaN(b)) {
+    document.getElementById('nilai-hasil').textContent = a + b;
+    document.getElementById('hasil-kalkulator').style.display = 'block';
+  }
+}
+
+function resetKalkulator() {
+  document.getElementById('angka1').value = '';
+  document.getElementById('angka2').value = '';
+  document.getElementById('hasil-kalkulator').style.display = 'none';
+}
+
+function validasiNama() {
+  var nama = document.getElementById('input-nama-validasi').value.trim();
+  var regex = /^[A-Za-z ]+$/;
+
+  if (nama === '') {
+    tampilkanValidasi('error', '❌ Nama tidak boleh kosong!');
+  } else if (nama.length < 3) {
+    tampilkanValidasi('error', '❌ Nama terlalu pendek! Minimal 3 karakter.');
+  } else if (nama.length > 50) {
+    tampilkanValidasi('error', '❌ Nama terlalu panjang! Maksimal 50 karakter.');
+  } else if (!regex.test(nama)) {
+    tampilkanValidasi('error', '❌ Nama hanya boleh berisi huruf dan spasi!');
+  } else {
+    tampilkanValidasi('success', '✅ Nama "' + nama + '" valid dan diterima!');
+  }
+}
+
+function tampilkanValidasi(tipe, pesan) {
+  var el = document.getElementById('pesan-validasi');
+  el.textContent = pesan;
+  el.className = 'validation-msg ' + tipe;
+}
+
+function clearValidasi() {
+  var el = document.getElementById('pesan-validasi');
+  el.className = 'validation-msg';
+  el.textContent = '';
+}
+
+function resetValidasi() {
+  document.getElementById('input-nama-validasi').value = '';
+  clearValidasi();
+}
+
+function tampilkanBiodataMini() {
+  var nama    = document.getElementById('mp-nama').value.trim();
+  var nim     = document.getElementById('mp-nim').value.trim();
+  var prodi   = document.getElementById('mp-prodi').value.trim();
+  var semester = document.getElementById('mp-semester').value.trim();
+  var email   = document.getElementById('mp-email').value.trim();
+  var pesan   = document.getElementById('pesan-mini');
+
+  if (!nama || !nim || !prodi || !semester || !email) {
+    pesan.textContent = '❌ Semua field wajib diisi!';
+    pesan.className = 'validation-msg error';
+    document.getElementById('hasil-mini').classList.remove('visible');
+    return;
+  }
+
+  document.getElementById('mini-avatar').textContent = nama.charAt(0).toUpperCase();
+  document.getElementById('mini-nama').textContent = nama;
+  document.getElementById('mini-nim').textContent = 'NIM: ' + nim;
+  document.getElementById('mini-prodi').textContent = prodi;
+  document.getElementById('mini-semester').textContent = 'Semester ' + semester;
+  document.getElementById('mini-email').textContent = email;
+
+  document.getElementById('hasil-mini').classList.add('visible');
+  pesan.className = 'validation-msg';
+  pesan.textContent = '';
+}
+
+function resetBiodataMini() {
+  ['mp-nama','mp-nim','mp-prodi','mp-semester','mp-email'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('hasil-mini').classList.remove('visible');
+  document.getElementById('pesan-mini').className = 'validation-msg';
+  document.getElementById('pesan-mini').textContent = '';
+}
+
+
+function tentukanGrade(nilai) {
+  if (nilai >= 85) return 'A';
+  if (nilai >= 70) return 'B';
+  if (nilai >= 55) return 'C';
+  if (nilai >= 40) return 'D';
+  return 'E';
+}
+
+function simpanMahasiswa() {
+  var nama  = document.getElementById('t-nama').value.trim();
+  var nilai = parseFloat(document.getElementById('t-nilai').value);
+  var pesan = document.getElementById('t-pesan');
+
+  if (!nama) {
+    tampilkanPesanTugas('error', '❌ Nama mahasiswa tidak boleh kosong!');
+    return;
+  }
+  if (isNaN(nilai) || nilai < 0 || nilai > 100) {
+    tampilkanPesanTugas('error', '❌ Nilai harus antara 0 sampai 100!');
+    return;
+  }
+
+  var mahasiswa = { nama: nama, nilai: nilai, grade: tentukanGrade(nilai) };
+  dataMahasiswa.push(mahasiswa);
+
+  document.getElementById('t-nama').value = '';
+  document.getElementById('t-nilai').value = '';
+
+  tampilkanPesanTugas('success', '✅ Data "' + nama + '" berhasil disimpan!');
+
+  renderTabelMahasiswa();
+  document.getElementById('t-nama').focus();
+}
+
+function renderTabelMahasiswa() {
+  var rows = document.getElementById('t-rows');
+  var empty = document.getElementById('t-empty');
+  var table = document.getElementById('t-table');
+  var stats = document.getElementById('t-stats');
+
+  rows.innerHTML = '';
+
+  if (dataMahasiswa.length === 0) {
+    empty.style.display = 'block';
+    table.style.display = 'none';
+    stats.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  table.style.display = 'block';
+  stats.style.display = 'grid';
+
+  var total = dataMahasiswa.length;
+  var jumlahNilai = dataMahasiswa.reduce(function(sum, m) { return sum + m.nilai; }, 0);
+  var rata = (jumlahNilai / total).toFixed(1);
+  var tertinggi = Math.max.apply(null, dataMahasiswa.map(function(m) { return m.nilai; }));
+
+  document.getElementById('t-total').textContent = total;
+  document.getElementById('t-rata').textContent = rata;
+  document.getElementById('t-tertinggi').textContent = tertinggi;
+
+  dataMahasiswa.forEach(function(mhs, index) {
+    var baris = document.createElement('div');
+    baris.className = 'student-row';
+    baris.innerHTML =
+      '<span>' + mhs.nama + '</span>' +
+      '<span style="font-family:\'JetBrains Mono\',monospace">' + mhs.nilai + '</span>' +
+      '<span><span class="grade-badge grade-' + mhs.grade + '">' + mhs.grade + '</span></span>' +
+      '<span><button class="delete-btn" onclick="hapusMahasiswa(' + index + ')">Hapus</button></span>';
+    rows.appendChild(baris);
+  });
+}
+
+function hapusMahasiswa(index) {
+  var nama = dataMahasiswa[index].nama;
+  dataMahasiswa.splice(index, 1);
+  tampilkanPesanTugas('success', '🗑 Data "' + nama + '" berhasil dihapus.');
+  renderTabelMahasiswa();
+}
+
+function hapusSemuaData() {
+  if (dataMahasiswa.length === 0) {
+    tampilkanPesanTugas('error', '⚠️ Tidak ada data untuk dihapus.');
+    return;
+  }
+  if (confirm('Yakin ingin menghapus semua data mahasiswa?')) {
+    dataMahasiswa = [];
+    renderTabelMahasiswa();
+    tampilkanPesanTugas('success', '🗑 Semua data berhasil dihapus.');
+  }
+}
+
+function tampilkanPesanTugas(tipe, pesan) {
+  var el = document.getElementById('t-pesan');
+  el.textContent = pesan;
+  el.className = 'validation-msg ' + tipe;
+  setTimeout(function() {
+    el.className = 'validation-msg';
+    el.textContent = '';
+  }, 3000);
+}
+
+function enterSimpan(e) {
+  if (e.key === 'Enter') simpanMahasiswa();
+}
+</script>
+</body>
+</html>
